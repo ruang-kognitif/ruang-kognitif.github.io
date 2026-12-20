@@ -23,6 +23,7 @@ async function open(key){
  await d.waitForSelector(key==='Logic'?'#startQuiz':'#start')
  for(let i=0;i<2;i++){
  await p.click('#theme')
+ if(key==='Digit')assert.equal(await d.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),await p.locator('#embeddedFrame').evaluate(el=>getComputedStyle(el).colorScheme))
  assert.equal(await d.locator('html').getAttribute('data-theme'),await p.locator('html').getAttribute('data-theme'))
  }
  for(const a of new Set([d,p]))assert.ok(await a.evaluate(()=>document.body.scrollWidth<=innerWidth+1),key+' overflow')
