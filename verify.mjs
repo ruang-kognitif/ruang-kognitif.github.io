@@ -37,7 +37,14 @@ async function save(d,selector){
 for(const key of ['Verbal','Numerik','Logic','Digit']){
  const d=await open(key)
  if(key==='Digit'){
- await d.click('#start');await d.evaluate(()=>{answer(2);finish()})
+ await d.click('#start')
+ const colors=()=>d.evaluate(()=>['.playfield','.tile','.answer','.key'].map(selector=>getComputedStyle(document.querySelector(selector)).backgroundColor))
+ const before=await colors()
+ await p.click('#theme')
+ await d.waitForFunction(old=>['.playfield','.tile','.answer','.key'].every((sel,i)=>getComputedStyle(document.querySelector(sel)).backgroundColor!==old[i]),before)
+ await p.click('#theme')
+ await d.waitForFunction(old=>['.playfield','.tile','.answer','.key'].every((sel,i)=>getComputedStyle(document.querySelector(sel)).backgroundColor===old[i]),before)
+ await d.evaluate(()=>{answer(2);finish()})
  await d.fill('#participant','Peserta')
  await save(d,'#downloadCertificate')
  continue
