@@ -1,0 +1,34 @@
+#guide{background:#192446;color:white;border:1px solid #6574a6}
+#guide :is(h2,p,button){color:white}
+#guide button,#help{background:#5144ce}
+.tools,.view-title h1{display:flex;align-items:center;gap:10px}
+.tools button,#focusToggle,.view-title button{min-height:44px;font-size:14px;font-weight:700;white-space:nowrap}
+#focusRow:not([hidden]){display:flex;justify-content:flex-end;margin:0 0 10px}
+.view-title{align-items:center;justify-content:space-between;flex-direction:row-reverse}
+.view-title div{flex:1}
+.view-title h1{font-size:clamp(24px,3vw,36px)}
+.view-title p{margin:10px 0 0}
+.view-title .app-icon{background:var(--accent);color:#fff;flex:none}
+.embed-shell{padding:0;background:none!important;box-shadow:none;border:0}
+.embedded-frame{display:block;min-height:0;background:transparent;border-radius:0}
+.focused :is(.topbar,.view-title,.footer,.watermark){display:none}
+.focused .shell{padding-top:8px}
+.focused .embed-shell{margin-top:0}
+.focused #focusRow{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px}
+#focusToggle:hover,.back:hover{border-color:var(--mint)}
+[data-theme=light]{color-scheme:light;--bg:#f4f6fd;--panel:#fff;--panel2:#eff2fb;--line:#c7cfe4;--text:#162345;--muted:#4c5b77;--mint:#066b61;--blue:#4236b8;--good:#117349;--bad:#a42237;--shadow:0 12px 38px #29365b12}
+[data-theme=light] body{background:radial-gradient(ellipse at 90% 0,#dfddff,transparent 55%),var(--bg);color:var(--text)}
+[data-theme=light] :is(.grid>.app-card,.panel,.level,.option,.result-item,.field input,.logic-select,.back,.letter,.watermark,.mode-row label,.feedback,.pill){background:#fff;color:var(--text);border-color:var(--line)}
+[data-theme=light] :is(.brand,.question,.group-title,.tag,.field label,.quiz-head,.option .letter,.form-section label){color:var(--text)}
+[data-theme=light] :is(.level.selected,.option:hover,.option.correct,.feedback.correct){background:#dcf7f1;border-color:#078579}
+[data-theme=light] :is(.option.wrong,.feedback.wrong){background:#ffe6ec}
+[data-theme=light] .primary{background:#4236b8;color:white}
+[data-theme=light] .intro h1{color:#162345}
+[data-theme=light] .card-action{color:#4236b8}
+@media(max-width:640px){
+.topbar{flex-wrap:wrap;gap:12px;padding-bottom:16px}.tools{margin-left:auto}.tools button{padding:10px}
+.view-title{flex-direction:column;align-items:start;gap:12px}
+.view-title .app-icon{width:40px;height:40px}
+.levels{grid-template-columns:1fr}.level{display:flex;align-items:center;justify-content:space-between}
+.form-actions,.quiz-head{flex-wrap:wrap}.shell{padding-inline:14px}
+}

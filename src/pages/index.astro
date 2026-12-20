@@ -1,5 +1,12 @@
 ---
 import content from '../content.html?raw'
+import verbal from '../verbal.html?raw'
+import numerik from '../numerik.html?raw'
+import digit from '../digit.html?raw'
+import css from '../portal.css?raw'
+import award from '../award.css?raw'
+import js from '../portal.js?raw'
+const data=JSON.stringify({verbal,numerik,digit}).replaceAll('<','\\u003c')
 ---
 <!doctype html>
 <html lang="id">
@@ -26,12 +33,13 @@ dialog::backdrop{background:#10162a99;backdrop-filter:blur(5px)}
 dialog button,#help{background:#3730a3;color:white;border:none;border-radius:14px;padding:12px 16px;cursor:pointer;font-weight:700}
 @media(max-width:540px){.topbar{flex-wrap:wrap}#help{padding:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head>
+</style><link rel="icon" href="./favicon.svg" type="image/svg+xml"/><style is:inline set:html={css}></style><style id="award-style" is:inline set:html={award}></style></head>
 <body>
+<script type="application/json" id="modules" is:inline set:html={data}></script>
 <Fragment set:html={content} />
 <dialog aria-labelledby="tips" id="guide">
 <h2 id="tips">Mulai berlatih</h2>
-<p>Pilih salah satu dari empat ruang. Untuk latihan logika, pilih tingkat kesulitan dan jenis soal, lalu mulai sesi.</p>
+<p>Pilih salah satu dari empat ruang. Sembunyikan panel untuk fokus. Mode ujian mengaktifkannya otomatis. Untuk latihan logika, pilih tingkat kesulitan dan jenis soal, lalu mulai sesi.</p>
 <p>Gunakan tombol A–D untuk memilih jawaban di Ruang Logika. Periksa pembahasan untuk memahami alasannya.</p>
 <p>Jawaban dan skor diproses di perangkat ini. Memuat ulang halaman akan mengakhiri sesi.</p>
 <button autofocus>Tutup panduan</button>
@@ -46,4 +54,4 @@ document.addEventListener('keydown',e=>{
  if(option?.offsetWidth)option.click()
 });
 </script>
-</body></html>
+<script is:inline set:html={js}></script></body></html>
