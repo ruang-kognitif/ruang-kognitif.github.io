@@ -1,0 +1,4 @@
+node_modules/
+.astro/
+original.html
+dist/
