@@ -38,12 +38,18 @@ for(const key of ['Verbal','Numerik','Logic','Digit']){
  const d=await open(key)
  if(key==='Digit'){
  await d.click('#start')
- const colors=()=>d.evaluate(()=>['.playfield','.tile','.answer','.key'].map(selector=>getComputedStyle(document.querySelector(selector)).backgroundColor))
+ const colors=()=>d.evaluate(()=>['.tile','.answer','.key'].map(selector=>getComputedStyle(document.querySelector(selector)).backgroundColor))
+ const transparent=async()=>assert.deepEqual(await d.locator('.playfield').evaluate(el=>{
+   const style=getComputedStyle(el)
+   return [style.backgroundColor,style.boxShadow,style.borderWidth]
+ }),['rgba(0, 0, 0, 0)','none','0px'])
+ await transparent()
  const before=await colors()
  await p.click('#theme')
- await d.waitForFunction(old=>['.playfield','.tile','.answer','.key'].every((sel,i)=>getComputedStyle(document.querySelector(sel)).backgroundColor!==old[i]),before)
+ await d.waitForFunction(old=>['.tile','.answer','.key'].every((sel,i)=>getComputedStyle(document.querySelector(sel)).backgroundColor!==old[i]),before)
+ await transparent()
  await p.click('#theme')
- await d.waitForFunction(old=>['.playfield','.tile','.answer','.key'].every((sel,i)=>getComputedStyle(document.querySelector(sel)).backgroundColor===old[i]),before)
+ await d.waitForFunction(old=>['.tile','.answer','.key'].every((sel,i)=>getComputedStyle(document.querySelector(sel)).backgroundColor===old[i]),before)
  await d.evaluate(()=>{answer(2);finish()})
  await d.fill('#participant','Peserta')
  await save(d,'#downloadCertificate')
