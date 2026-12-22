@@ -156,14 +156,32 @@ function save(){
  records.push({q,selected,correct})
  return correct
 }
+function discussion(q,values){
+ const {gi,answer,side}=q
+ if(gi>=3){
+   const differences=answer.flatMap((x,i)=>x===values[i]?[]:[`Posisi ke-${i+1} seharusnya ${x}, kamu memasukkan ${values[i]}.`])
+   return differences.length?differences.join(' '):'Semua '+answer.length+' posisi sesuai urutan dari kiri ke kanan.'
+ }
+ const label=x=>gi===2?'baris '+(1+Math.floor(x/side))+' kolom '+(1+x%side):x
+ const missed=answer.filter(x=>!values.includes(x))
+ const extra=values.filter(x=>!answer.includes(x))
+ const count=answer.length-missed.length
+ if(!missed.length)return 'Semua '+count+' '+['kata','ikon','kotak'][gi]+' tepat. Urutan pilihan bebas.'
+ return count+' dari '+answer.length+' tepat. Yang terlewat: '+missed.map(label).join(', ')+'. Yang keliru dipilih: '+extra.map(label).join(', ')+'.'
+}
 function advance(){
  if(!ready())return
  if(!checked){
    const correct=save()
    checked=true
    if(mode==='learn'){
-     document.querySelectorAll('#options button,#undo').forEach(b=>b.disabled=true)
-     $('feedback').innerHTML=correct?'Benar!':'Belum tepat. Jawaban yang benar'+preview(session[position],session[position].answer)
+     const q=session[position]
+     $('prompt').textContent='Soal semula'
+     $('display').innerHTML=preview(q,q.answer)
+     $('options').className=''
+     $('options').replaceChildren()
+     $('feedback').innerHTML='<b>'+(correct?'Benar!':'Belum tepat.')+'</b> '+discussion(q,selected)+'<h3>Jawabanmu</h3>'+preview(q,selected)
+     parent.scrollTo(0,0)
      $('feedback').classList.remove('hidden')
      $('next').textContent=position===session.length-1?'Lihat hasil':'Soal berikutnya'
      return

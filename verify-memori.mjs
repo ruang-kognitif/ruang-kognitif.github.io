@@ -32,7 +32,10 @@ try{
     if(document.documentElement.scrollWidth>innerWidth)throw Error('overflow '+q.gi)
     for(const x of q.answer)$('options').children[q.choices.indexOf(x)].click()
     $('next').click()
-    if(mode==='learn')$('next').click()
+    if(mode==='learn'){
+      if($('prompt').textContent!=='Soal semula'||!$('feedback').textContent.includes('Benar!'))throw Error('feedback')
+      $('next').click()
+    }
    }
    if(records.filter(r=>r.correct).length!==25)throw Error('score')
    $('back').click()
@@ -46,6 +49,11 @@ try{
 
  for(const key of ['Numpad1','Numpad1','Numpad2','Backspace','Numpad3','Numpad0'])await page.keyboard.press(key)
  assert.deepEqual(await frame.evaluate(()=>selected),[1,1,3,0])
+ await frame.evaluate(()=>{
+   if(session[0].answer.join('')==='1130'){input(null);input(1)}
+   $('next').click()
+   if(!$('feedback').textContent.includes('Posisi ke-'))throw Error('wrong answer')
+ })
  assert.deepEqual(errors,[])
  console.log('OK: 150 soal, 75 jawaban, timer dan numpad')
 }finally{await browser.close()}
