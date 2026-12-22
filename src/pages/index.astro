@@ -2,13 +2,15 @@
 import content from '../content.html?raw'
 import verbal from '../verbal.html?raw'
 import numerik from '../numerik.html?raw'
+import memori from '../memori.html?raw'
+import memory from '../memori.js?raw'
 import gambar from '../gambar.html?raw'
 import figures from '../gambar.js?raw'
 import digit from '../digit.html?raw'
 import css from '../portal.css?raw'
 import award from '../award.css?raw'
 import js from '../portal.js?raw'
-const data=JSON.stringify({verbal,numerik,digit,gambar:gambar.replace('/*FIGURES*/',()=>figures)}).replaceAll('<','\\u003c')
+const data=JSON.stringify({verbal,numerik,digit,memori:memori.replace('/*MEMORY*/',()=>memory),gambar:gambar.replace('/*FIGURES*/',()=>figures)}).replaceAll('<','\\u003c')
 ---
 <!doctype html>
 <html lang="id">
@@ -16,7 +18,7 @@ const data=JSON.stringify({verbal,numerik,digit,gambar:gambar.replace('/*FIGURES
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10162a">
-  <meta name="description" content="Portal latihan kognitif: verbal, numerik, hitung cepat, penalaran logis, dan pola gambar.">
+  <meta name="description" content="Portal latihan kognitif: verbal, numerik, hitung cepat, penalaran logis, pola gambar, dan memori.">
   <title>Ruang Kognitif — Latihan Kognitif</title>
   <style is:inline>
     :root{color-scheme:dark;--bg:#10162a;--panel:#171f38;--panel2:#202a47;--line:#303b5a;--text:#f4f6ff;--muted:#aab4d1;--mint:#7de2cb;--blue:#9ab5ff;--pink:#f1a5d8;--gold:#f2c779;--good:#7de2a5;--bad:#ff9d9d;--shadow:0 24px 60px #05091670}
@@ -27,7 +29,7 @@ const data=JSON.stringify({verbal,numerik,digit,gambar:gambar.replace('/*FIGURES
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'">
 <style is:inline>
 button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:4px}
-#openVerbal{--accent:#8b5cf6}#openNumerik{--accent:#0891b2}#openDigit{--accent:#ea580c}#openGambar{--accent:#db2777}#openLogic{--accent:#059669}
+#openVerbal{--accent:#8b5cf6}#openNumerik{--accent:#0891b2}#openDigit{--accent:#ea580c}#openMemori{--accent:#5144ce}#openGambar{--accent:#db2777}#openLogic{--accent:#059669}
 .app-card .app-icon{background:var(--accent);color:white;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 24%,transparent)}
 .app-card:hover{border-color:var(--accent)}
 dialog{max-width:min(390px,90vw);border:none;border-radius:22px;padding:26px;color:#162342;line-height:1.6}
@@ -41,7 +43,7 @@ dialog button,#help{background:#3730a3;color:white;border:none;border-radius:14p
 <Fragment set:html={content} />
 <dialog aria-labelledby="tips" id="guide">
 <h2 id="tips">Mulai berlatih</h2>
-<p>Pilih salah satu dari lima ruang. Sembunyikan panel untuk fokus. Mode ujian mengaktifkannya otomatis. Untuk latihan logika, pilih tingkat kesulitan dan jenis soal, lalu mulai sesi.</p>
+<p>Pilih salah satu dari enam ruang. Sembunyikan panel untuk fokus. Mode ujian mengaktifkannya otomatis. Untuk latihan logika, pilih tingkat kesulitan dan jenis soal, lalu mulai sesi.</p>
 <p>Gunakan tombol A–D untuk memilih jawaban di Ruang Logika. Periksa pembahasan untuk memahami alasannya.</p>
 <p>Jawaban dan skor diproses di perangkat ini. Memuat ulang halaman akan mengakhiri sesi.</p>
 <button autofocus>Tutup panduan</button>

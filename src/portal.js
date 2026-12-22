@@ -1,6 +1,7 @@
 (()=>{
 const $=id=>document.getElementById(id), root=document.documentElement, frame=$('embeddedFrame')
 const paths={
+ memori:'M12 5C9 0 4 3 5 7C1 8 1 15 5 16C4 21 10 23 12 19C14 23 20 21 19 16C23 15 23 8 19 7C20 3 15 0 12 5V19M5 7Q9 7 8 11M19 7Q15 7 16 11M5 16L8 14M19 16L16 14',
  gambar:'M3 4H21V20H3ZM3 17L9 11L14 16L17 13L21 17M16 8A1 1 0 1 1 14 8A1 1 0 1 1 16 8',
  verbal:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
  numerik:'M4 8H20M4 16H20M10 3L7 21M17 3L14 21',
@@ -30,7 +31,7 @@ function decorate(d){
  update();new MutationObserver(update).observe(d.body,{childList:true,subtree:true})
 }
 const cards={}
-for(const [i,k] of ['verbal','numerik','digit','logic','gambar'].entries()){
+for(const [i,k] of ['verbal','numerik','digit','logic','gambar','memori'].entries()){
  const b=document.querySelectorAll('.app-card')[i];cards[k]=b
  b.querySelector('.app-icon').innerHTML=svg(k)
 }

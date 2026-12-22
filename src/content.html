@@ -18,6 +18,7 @@
         <button class="app-card" id="openDigit"><div class="card-top"><span class="app-icon">⌁</span><span class="tag">Fokus & kecepatan</span></div><h3>Digit Terakhir</h3><p>Latihan hitung cepat untuk mengasah konsentrasi dan ketepatan.</p><span class="card-action">Buka Digit Terakhir <span aria-hidden="true">›</span></span></button>
         <button class="app-card" id="openLogic"><div class="card-top"><span class="app-icon">◇</span><span class="tag">Penalaran</span></div><h3>Ruang Logika</h3><p>Uji kesimpulan, pernyataan bersyarat, konsistensi, dan asumsi.</p><span class="card-action">Buka Ruang Logika <span aria-hidden="true">›</span></span></button>
         <button class="app-card" id="openGambar"><div class="card-top"><span class="app-icon"></span><span class="tag">Pola visual</span></div><h3>Ruang Gambar</h3><p>Temukan pola dalam deret, matriks, analogi, dan klasifikasi gambar.</p><span class="card-action">Buka Ruang Gambar ›</span></button>
+        <button class="app-card" id="openMemori"><div class="card-top"><span class="app-icon"></span><span class="tag">Daya ingat</span></div><h3>Ruang Memori</h3><p>Ingat kata, gambar, posisi, serta urutan warna dan angka.</p><span class="card-action">Buka Ruang Memori ›</span></button>
       </section>
       <footer class="footer"><span>Ruang Kognitif · Latihan untuk belajar, bukan diagnosis atau pengukuran IQ.</span><span>Made by harindrawisnu</span></footer>
     </main>
@@ -177,6 +178,7 @@ const BANK={};['dasar','menengah','lanjutan'].forEach(l=>BANK[l]={silogisme:make
 <script>
 
 const EMBEDDED_APPS=JSON.parse(document.getElementById("modules").textContent);const home=document.getElementById('homeView'),logic=document.getElementById('logicView'),embedded=document.getElementById('embeddedView'),frame=document.getElementById('embeddedFrame');
+document.getElementById('openMemori').onclick=()=>showEmbedded('memori','Ruang Memori');
 document.getElementById('openGambar').onclick=()=>showEmbedded('gambar','Ruang Gambar');
 function showEmbedded(key,title){portal.enter(key);home.classList.add('hidden');logic.classList.add('hidden');embedded.classList.remove('hidden');frame.title=title;frame.srcdoc=EMBEDDED_APPS[key];window.scrollTo(0,0)}
 function showHome(){portal.leave();frame.srcdoc='';embedded.classList.add('hidden');logic.classList.add('hidden');home.classList.remove('hidden');window.scrollTo(0,0)}
