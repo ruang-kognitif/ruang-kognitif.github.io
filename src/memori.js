@@ -32,7 +32,7 @@ function question(gi,t,k){
  // Fixed seed per bank entry. Only sampling and option placement vary by session.
  let seed=12345+7920*(gi*30+t*10+k)
  const pick=n=>Math.floor(((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)*n)
- const side=[3,5,8][t], seconds=[12,9,6][t]
+ const side=[3,5,8][t], seconds=[10,8,6][t]
  const pool=[words,Object.keys(icons),range(side*side),colors,range(10)][gi].slice()
  const draw=()=>pool.splice(pick(pool.length),1)[0]
  const answer=range(gi<2?3+t:gi===2?[3,5,8][t]:4+2*t).map(()=>gi<3?draw():pool[pick(pool.length)])

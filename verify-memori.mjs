@@ -15,7 +15,7 @@ try{
    for(let gi=0;gi<5;gi++){
     const keys=range(10).map(k=>{
      const q=question(gi,t,k)
-     if(q.seconds!==12-3*t||q.answer.length!==[3+t,3+t,[3,5,8][t],4+2*t,4+2*t][gi]||
+     if(q.seconds!==[10,8,6][t]||q.answer.length!==[3+t,3+t,[3,5,8][t],4+2*t,4+2*t][gi]||
         q.choices.length!==[4+2*t,4+2*t,q.side**2,6,10][gi])throw Error('size')
      return JSON.stringify(gi<3?q.answer.sort():q.answer)
     })
