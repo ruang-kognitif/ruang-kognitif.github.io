@@ -54,6 +54,28 @@ try{
    $('next').click()
    if(!$('feedback').textContent.includes('Posisi ke-'))throw Error('wrong answer')
  })
+ await frame.evaluate(()=>{
+   finish()
+   for(const gi of range(5)){
+     $('scope').value=gi
+     $('level').value=gi<2?2:1
+     document.querySelector('[value=exam]').checked=true
+     start()
+     const q=session[0]
+     clearTimeout(timeout)
+     ask(q)
+     const values=q.answer.slice()
+     values[0]=q.choices.find(x=>gi<3?!values.includes(x):x!==values[0])
+     values.forEach(input)
+     advance()
+     finish()
+     const expected=(values.length-1)/values.length
+     if(points(records)!==expected||!$('stats').textContent.includes(formatPoints(expected)+'/1')||
+       !$('breakdown').textContent.includes(formatPoints(expected)+'/1 poin')||
+       !$('review').textContent.includes(credit(records[0]))||!document.querySelector('.award canvas'))throw Error('partial '+gi)
+     $('back').click()
+   }
+ })
  assert.deepEqual(errors,[])
  console.log('OK: 150 soal, 75 jawaban, timer dan numpad')
 }finally{await browser.close()}

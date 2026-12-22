@@ -76,7 +76,7 @@ frame.addEventListener('load',()=>{
  resize.observe(d.body)
 })
 function logo(c,x,y,size){c.drawImage(document.querySelector('#brandHome img'),x,y,size,size)}
-function certificate(d,title,score,total,value=''){
+function certificate(d,title,score,total,value='',unit='jawaban benar'){
  d.querySelector('.award')?.remove()
  const el=d.createElement('section')
  el.className='award'
@@ -97,7 +97,7 @@ function certificate(d,title,score,total,value=''){
  text('Diberikan kepada',488,'36px Arial')
  text(input.value.trim()||'Nama peserta',606,'italic bold 80px Georgia','#4236b8')
  text(title+'   •   '+level,723,'bold 42px Arial')
- text(score+' dari '+total+' jawaban benar   •   '+Math.round(score/total*100)+'% akurasi',824,'bold 44px Arial','#08665d')
+ text(score.toLocaleString('id-ID',{maximumFractionDigits:2})+' dari '+total+' '+unit+'   •   '+Math.round(score/total*100)+'% akurasi',824,'bold 44px Arial','#08665d')
  text(date,964,'34px Georgia')
  }
  input.oninput=draw;draw()

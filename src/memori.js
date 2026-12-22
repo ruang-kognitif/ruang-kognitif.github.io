@@ -150,11 +150,17 @@ document.addEventListener('keydown',e=>{
    input(e.key==='Backspace'?null:Number(digit))
  }
 })
+// 120 habis dibagi semua panjang jawaban, sehingga peringkat seri tetap tepat.
+const unitsPerPoint=120
+const points=rows=>rows.reduce((sum,r)=>sum+r.units,0)/unitsPerPoint
+const formatPoints=n=>n.toLocaleString('id-ID',{maximumFractionDigits:2})
+const credit=r=>r.hits+'/'+r.q.answer.length+' poin'
 function save(){
  const q=session[position]
- const correct=q.answer.every((x,i)=>q.gi<3?selected.includes(x):selected[i]===x)
- records.push({q,selected,correct})
- return correct
+ const hits=q.answer.filter((x,i)=>q.gi<3?selected.includes(x):selected[i]===x).length
+ const row={q,selected,hits,correct:hits===q.answer.length,units:hits*unitsPerPoint/q.answer.length}
+ records.push(row)
+ return row
 }
 function discussion(q,values){
  const {gi,answer,side}=q
@@ -172,7 +178,7 @@ function discussion(q,values){
 function advance(){
  if(!ready())return
  if(!checked){
-   const correct=save()
+   const row=save()
    checked=true
    if(mode==='learn'){
      const q=session[position]
@@ -180,7 +186,7 @@ function advance(){
      $('display').innerHTML=preview(q,q.answer)
      $('options').className=''
      $('options').replaceChildren()
-     $('feedback').innerHTML='<b>'+(correct?'Benar!':'Belum tepat.')+'</b> '+discussion(q,selected)+'<h3>Jawabanmu</h3>'+preview(q,selected)
+     $('feedback').innerHTML='<b>'+(row.correct?'Benar! ':row.hits?'Sebagian benar. ':'Belum tepat. ')+credit(row)+'</b> '+discussion(q,selected)+'<h3>Jawabanmu</h3>'+preview(q,selected)
      parent.scrollTo(0,0)
      $('feedback').classList.remove('hidden')
      $('next').textContent=position===session.length-1?'Lihat hasil':'Soal berikutnya'
