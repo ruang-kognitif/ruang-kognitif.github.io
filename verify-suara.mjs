@@ -24,9 +24,9 @@ try{
        const q=question(gi,t,k)
        prepareSound(q,t)
        check(q.remaining===3-t,'quota')
-       check(q.spoken.length===(gi<2?3+t:4+2*t),'size')
-       check(q.answer.every(x=>q.spoken.includes(x)!==q.excluded),'answer')
-       return JSON.stringify(gi<2?q.spoken.slice().sort():q.spoken)
+       check(q.answer.length===(gi<2?3+t:4+2*t),'size')
+       check(q.instruction.includes('urutan'),'instruction')
+       return JSON.stringify(gi<2?q.answer.slice().sort():q.answer)
      })
      check(new Set(bank).size===10,'duplicates '+t+' '+gi)
    }
@@ -49,10 +49,18 @@ try{
    await f.waitForFunction(()=>answering)
    await f.evaluate(()=>{
      const q=session[0]
-     if(q.gi===1&&new Set(session.map(x=>x.excluded)).size!==2)throw Error('object variants')
-     for(const x of q.answer)input(x)
+     const attempt=q.answer.slice()
+     if(q.gi<2){
+       input(attempt[0])
+       $('undo').click()
+       if(selected.length)throw Error('undo')
+       attempt.splice(0,2,attempt[1],attempt[0])
+     }
+     for(const x of attempt)$('options').children[q.choices.indexOf(x)].click()
      $('next').click()
-     if(!records[0].correct)throw Error('answer')
+     if(q.gi<2){
+       if(records[0].hits!==1||points(records)!==1/3||!$('feedback').textContent.includes('Posisi ke-2'))throw Error('ordered partial credit')
+     }else if(!records[0].correct)throw Error('answer')
      $('quit').click()
      $('back').click()
    })

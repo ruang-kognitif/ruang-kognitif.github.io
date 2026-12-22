@@ -1,8 +1,8 @@
 const clips=/*CLIPS*/
 groups[4]=['Urutan angka','Masukkan angka sesuai urutan yang didengar. Gunakan pinpad atau papan ketik.']
-groups[1]=['Objek','Pilih ikon yang disebut atau tidak disebut, sesuai instruksi. Urutan bebas.']
+groups[1]=['Objek','Pilih ikon sesuai urutan nama objek yang didengar.']
 groups[3]=['Urutan warna','Tekan warna sesuai urutan yang didengar. Warna bisa berulang.']
-groups[0]=['Verbal','Pilih kata yang disebut. Urutan bebas.']
+groups[0]=['Verbal','Pilih kata sesuai urutan yang didengar.']
 $('totalCount').textContent='20'
 $('scope').options[0].textContent='Semua tipe · 20 soal'
 $('sessionHint').textContent='Setiap tipe berisi 5 dari 10 soal. Setelah pemutaran pertama, kamu bisa mengulang 3 kali di tingkat dasar, 2 kali di menengah, dan 1 kali di lanjutan. Putar ulang tidak mengurangi nilai.'
@@ -10,11 +10,8 @@ $('start').insertAdjacentHTML('beforebegin','<button class="secondary" id="testA
 $('display').insertAdjacentHTML('beforebegin','<button class="secondary" id="replay"></button>')
 $('testAudio').onclick=()=>playClips([1,2,3],$('testAudio'),'Tes suara')
 function prepareSound(q,tier){
- q.spoken=q.answer
- q.excluded=q.gi===1&&q.k%2===1
- if(q.excluded)q.answer=q.choices.filter(x=>!q.spoken.includes(x))
- q.instruction=q.gi===1?'Pilih '+q.answer.length+' ikon yang '+(q.excluded?'TIDAK ':'')+'disebut':
-    q.gi===0?'Pilih '+q.answer.length+' kata yang disebut':'Ulangi urutan '+(q.gi===4?'angka':'warna')
+ q.instruction=q.gi<2?'Pilih '+q.answer.length+(q.gi===1?' ikon':' kata')+' sesuai urutan yang didengar':
+    'Ulangi urutan '+(q.gi===4?'angka':'warna')
  q.remaining=3-tier
  q.heard=false
 }
@@ -85,7 +82,7 @@ function playQuestion(q){
  $('display').replaceChildren()
  $('prompt').textContent=q.instruction
  button.onclick=()=>playQuestion(q)
- playClips(q.spoken,button,'Putar soal',()=>{
+ playClips(q.answer,button,'Putar soal',()=>{
    if(q.heard)q.remaining--
    q.heard=true
    button.textContent=q.remaining?'Putar ulang ('+q.remaining+')':'Kesempatan putar ulang habis'
@@ -97,14 +94,13 @@ function showSoundAnswer(q){
  const button=$('replay')
  button.disabled=false
  button.textContent='Dengarkan kembali'
- button.onclick=()=>playClips(q.spoken,button,'Dengarkan kembali')
- if(q.excluded)$('display').insertAdjacentHTML('beforeend','<b>Ikon yang tidak disebut</b>'+preview(q,q.answer))
+ button.onclick=()=>playClips(q.answer,button,'Dengarkan kembali')
 }
 function soundReview(q){
- return '<p>'+q.instruction+'</p><button class="secondary" data-record="'+records.findIndex(r=>r.q===q)+'">Dengarkan kembali</button>'+preview(q,q.spoken)
+ return '<p>'+q.instruction+'</p><button class="secondary" data-record="'+records.findIndex(r=>r.q===q)+'">Dengarkan kembali</button>'
 }
 $('review').addEventListener('click',e=>{
  const button=e.target.closest('[data-record]')
- if(button)playClips(records[button.dataset.record].q.spoken,button,'Dengarkan kembali')
+ if(button)playClips(records[button.dataset.record].q.answer,button,'Dengarkan kembali')
 })
 $('back').addEventListener('click',stopSound)

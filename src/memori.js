@@ -42,19 +42,13 @@ function question(gi,t,k){
  return {gi,k,side,seconds,answer,choices}
 }
 let timeout,answering=false
-function sampleBank(gi){
- if(!audioMode||gi!==1)return shuffle(range(10)).slice(0,5)
- // Include both object prompts in every five-question session.
- const bank=shuffle(range(10))
- const count=2+Math.floor(Math.random()*2)
- return shuffle([...bank.filter(k=>k%2).slice(0,count),...bank.filter(k=>!(k%2)).slice(0,5-count)])
-}
+const ordered=q=>audioMode||q.gi>=3
 function start(){
  stopTimer()
  mode=document.querySelector('input[name=mode]:checked').value
  const tier=Number($('level').value)-1, scope=$('scope').value
  session=(scope==='all'?typeIds:[Number(scope)]).flatMap(gi=>
-   sampleBank(gi).map(k=>{
+   shuffle(range(10)).slice(0,5).map(k=>{
      const q=question(gi,tier,k)
      if(audioMode)prepareSound(q,tier)
      if(gi<2)q.choices=shuffle(q.choices)
@@ -84,7 +78,7 @@ function item(gi,x){
 function preview(q,values){
  const {gi,side}=q
  if(gi===2)return `<div class="board" style="--n:${side}">${q.choices.map(x=>`<span class="${values.includes(x)?'lit':''}"></span>`).join('')}</div>`
- return `<div class="strip kind${gi}">${values.map(x=>`<span>${item(gi,x)}</span>`).join('')}</div>`
+ return `<div class="strip kind${gi}">${values.map((x,i)=>`<span>${audioMode&&gi<2?`<small class="ordinal">${i+1}</small>`:""}${item(gi,x)}</span>`).join('')}</div>`
 }
 function render(){
  clearTimeout(timeout)
@@ -132,7 +126,10 @@ function input(x){
  if(!answering||checked)return
  const q=session[position]
  if(x===null)selected.pop()
- else if(q.gi<3&&selected.includes(x))selected.splice(selected.indexOf(x),1)
+ else if(q.gi<3&&selected.includes(x)){
+   if(ordered(q))return
+   selected.splice(selected.indexOf(x),1)
+ }
  else if(!ready())selected.push(x)
  update()
 }
@@ -140,13 +137,16 @@ function update(){
  const q=session[position], n=q.answer.length
  $('prompt').textContent=(audioMode?q.instruction:q.gi<3?'Pilih '+n+' '+['kata','ikon','kotak'][q.gi]+' yang tadi muncul':'Ulangi urutan '+(q.gi===3?'warna':'angka'))+` · ${selected.length}/${n}`
  $('display').innerHTML=''
- if(q.gi<3){
+ if(!ordered(q)){
    Array.from($('options').children).forEach((b,i)=>{
      const on=selected.includes(q.choices[i])
      b.setAttribute('aria-pressed',on)
      b.classList.toggle('lit',on)
    })
  }else{
+   if(q.gi<2)Array.from($('options').children).forEach((button,i)=>{
+     button.disabled=selected.includes(q.choices[i])
+   })
    $('display').innerHTML=preview(q,selected)+'<button class="secondary" id="undo">Hapus terakhir</button>'
    $('undo').disabled=!selected.length
    $('undo').onclick=()=>input(null)
@@ -168,14 +168,14 @@ const formatPoints=n=>n.toLocaleString('id-ID',{maximumFractionDigits:2})
 const credit=r=>r.hits+'/'+r.q.answer.length+' poin'
 function save(){
  const q=session[position]
- const hits=q.answer.filter((x,i)=>q.gi<3?selected.includes(x):selected[i]===x).length
+ const hits=q.answer.filter((x,i)=>ordered(q)?selected[i]===x:selected.includes(x)).length
  const row={q,selected,hits,correct:hits===q.answer.length,units:hits*unitsPerPoint/q.answer.length}
  records.push(row)
  return row
 }
 function discussion(q,values){
  const {gi,answer,side}=q
- if(gi>=3){
+ if(ordered(q)){
    const differences=answer.flatMap((x,i)=>x===values[i]?[]:[`Posisi ke-${i+1} seharusnya ${x}, kamu memasukkan ${values[i]}.`])
    return differences.length?differences.join(' '):'Semua '+answer.length+' posisi sesuai urutan dari kiri ke kanan.'
  }
@@ -194,7 +194,7 @@ function advance(){
    if(mode==='learn'){
      const q=session[position]
      $('prompt').textContent=audioMode?'Yang diperdengarkan':'Soal semula'
-     $('display').innerHTML=preview(q,q.spoken||q.answer)
+     $('display').innerHTML=preview(q,q.answer)
      if(audioMode)showSoundAnswer(q)
      $('options').className=''
      $('options').replaceChildren()
