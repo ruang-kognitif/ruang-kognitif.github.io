@@ -5,6 +5,8 @@ const groups=[
  ['Urutan warna','Tekan warna dari kiri ke kanan, termasuk pengulangan.'],
  ['Urutan angka','Masukkan angka dari kiri ke kanan lewat tombol atau papan ketik.']
 ]
+const audioMode=document.title==='Ruang Suara'
+const typeIds=audioMode?[4,1,3,0]:[0,1,2,3,4]
 const words='awan meja bulan kertas jeruk laut batu padi kipas sungai daun sabun topi gajah sepatu hujan kunci lampu tanah gelang susu bantal pintu pensil kaca nasi payung kapal kursi bunga roti jam'.split(' ')
 const colors=['Merah','Biru','Hijau','Kuning','Ungu','Jingga']
 const paint=['#e32f43','#2474ed','#13a565','#ffdb29','#923ddd','#f78215']
@@ -30,7 +32,7 @@ const icons={
 const range=n=>Array.from({length:n},(_,i)=>i)
 function question(gi,t,k){
  // Fixed seed per bank entry. Only sampling and option placement vary by session.
- let seed=12345+7920*(gi*30+t*10+k)
+ let seed=(audioMode?56237:12345)+7920*(gi*30+t*10+k)
  const pick=n=>Math.floor(((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)*n)
  const side=[3,5,8][t], seconds=[10,8,6][t]
  const pool=[words,Object.keys(icons),range(side*side),colors,range(10)][gi].slice()
@@ -40,13 +42,21 @@ function question(gi,t,k){
  return {gi,k,side,seconds,answer,choices}
 }
 let timeout,answering=false
+function sampleBank(gi){
+ if(!audioMode||gi!==1)return shuffle(range(10)).slice(0,5)
+ // Include both object prompts in every five-question session.
+ const bank=shuffle(range(10))
+ const count=2+Math.floor(Math.random()*2)
+ return shuffle([...bank.filter(k=>k%2).slice(0,count),...bank.filter(k=>!(k%2)).slice(0,5-count)])
+}
 function start(){
  stopTimer()
  mode=document.querySelector('input[name=mode]:checked').value
  const tier=Number($('level').value)-1, scope=$('scope').value
- session=(scope==='all'?range(groups.length):[Number(scope)]).flatMap(gi=>
-   shuffle(range(10)).slice(0,5).map(k=>{
+ session=(scope==='all'?typeIds:[Number(scope)]).flatMap(gi=>
+   sampleBank(gi).map(k=>{
      const q=question(gi,tier,k)
+     if(audioMode)prepareSound(q,tier)
      if(gi<2)q.choices=shuffle(q.choices)
      if(gi===4)q.choices=[1,2,3,4,5,6,7,8,9,0]
      return q
@@ -88,9 +98,10 @@ function render(){
  $('feedback').classList.add('hidden')
  $('options').replaceChildren()
  $('options').className=''
- $('display').innerHTML=preview(q,q.answer)
+ $('display').innerHTML=audioMode?'':preview(q,q.answer)
  $('next').disabled=true
  $('next').textContent=mode==='exam'?'Kirim jawaban':'Periksa jawaban'
+ if(audioMode)return playQuestion(q)
  const end=performance.now()+q.seconds*1000
  function tick(){
    const left=Math.ceil((end-performance.now())/1000)
@@ -127,7 +138,7 @@ function input(x){
 }
 function update(){
  const q=session[position], n=q.answer.length
- $('prompt').textContent=(q.gi<3?'Pilih '+n+' '+['kata','ikon','kotak'][q.gi]+' yang tadi muncul':'Ulangi urutan '+(q.gi===3?'warna':'angka'))+` · ${selected.length}/${n}`
+ $('prompt').textContent=(audioMode?q.instruction:q.gi<3?'Pilih '+n+' '+['kata','ikon','kotak'][q.gi]+' yang tadi muncul':'Ulangi urutan '+(q.gi===3?'warna':'angka'))+` · ${selected.length}/${n}`
  $('display').innerHTML=''
  if(q.gi<3){
    Array.from($('options').children).forEach((b,i)=>{
@@ -182,8 +193,9 @@ function advance(){
    checked=true
    if(mode==='learn'){
      const q=session[position]
-     $('prompt').textContent='Soal semula'
-     $('display').innerHTML=preview(q,q.answer)
+     $('prompt').textContent=audioMode?'Yang diperdengarkan':'Soal semula'
+     $('display').innerHTML=preview(q,q.spoken||q.answer)
+     if(audioMode)showSoundAnswer(q)
      $('options').className=''
      $('options').replaceChildren()
      $('feedback').innerHTML='<b>'+(row.correct?'Benar! ':row.hits?'Sebagian benar. ':'Belum tepat. ')+credit(row)+'</b> '+discussion(q,selected)+'<h3>Jawabanmu</h3>'+preview(q,selected)
